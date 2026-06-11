@@ -1,0 +1,125 @@
+:root {
+  --bg: #1a1614;
+  --panel: #241f1b;
+  --panel-2: #2e2722;
+  --ink: #ece3d4;
+  --muted: #a99b86;
+  --accent: #c8a35a;
+  --accent-dim: #8a6f3a;
+  --line: #3a322b;
+  --warn: #d98a3a;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  font-family: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
+  background: var(--bg);
+  color: var(--ink);
+  line-height: 1.5;
+}
+
+header, main, footer { max-width: 920px; margin: 0 auto; padding: 0 1rem; }
+
+header { padding-top: 2rem; padding-bottom: 0.5rem; }
+h1 { margin: 0; color: var(--accent); font-size: 2rem; letter-spacing: 0.5px; }
+.sub { margin: 0.25rem 0 0; color: var(--muted); }
+
+h2 { margin: 0; font-size: 1.15rem; color: var(--accent); }
+
+.controls { margin-top: 1.5rem; }
+
+.sides { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+@media (max-width: 640px) { .sides { grid-template-columns: 1fr; } }
+
+.side {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 1rem;
+}
+.side-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.75rem; }
+
+.entries { display: flex; flex-direction: column; gap: 0.6rem; }
+
+.entry {
+  background: var(--panel-2);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 0.55rem 0.6rem;
+}
+.entry-top { display: flex; gap: 0.5rem; align-items: center; }
+.entry-top .cls { flex: 1 1 auto; }
+.lvl-label { color: var(--muted); font-size: 0.85rem; display: inline-flex; align-items: center; gap: 0.35rem; }
+.lvl { width: 3.2rem; }
+
+select, input[type="number"] {
+  background: #1d1916;
+  color: var(--ink);
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  padding: 0.3rem 0.4rem;
+  font: inherit;
+  font-size: 0.9rem;
+}
+select:focus, input:focus { outline: none; border-color: var(--accent-dim); }
+
+.del {
+  background: transparent; color: var(--muted); border: 1px solid var(--line);
+  border-radius: 6px; width: 1.8rem; height: 1.8rem; cursor: pointer; font-size: 1.1rem; line-height: 1;
+}
+.del:hover { color: var(--warn); border-color: var(--warn); }
+
+.add {
+  background: transparent; color: var(--accent); border: 1px dashed var(--accent-dim);
+  border-radius: 6px; padding: 0.3rem 0.6rem; cursor: pointer; font: inherit; font-size: 0.85rem;
+}
+.add:hover { background: rgba(200,163,90,0.1); }
+
+.custom-fields {
+  margin-top: 0.5rem; display: flex; flex-wrap: wrap; gap: 0.5rem;
+  padding-top: 0.5rem; border-top: 1px dashed var(--line);
+}
+.custom-fields label { font-size: 0.75rem; color: var(--muted); display: inline-flex; align-items: center; gap: 0.25rem; }
+.custom-fields input.c-die, .custom-fields input.c-skill { width: 3rem; }
+
+.frac-toggle {
+  display: block; margin-top: 1rem; color: var(--ink); cursor: pointer; font-size: 0.95rem;
+}
+.frac-toggle input { vertical-align: middle; margin-right: 0.4rem; }
+.hint { color: var(--muted); font-size: 0.78rem; font-weight: normal; }
+
+.warning {
+  margin: 1rem 0 0; padding: 0.6rem 0.8rem; border-radius: 8px;
+  background: rgba(217,138,58,0.12); border: 1px solid var(--warn); color: var(--warn);
+  font-size: 0.9rem;
+}
+
+.results { margin-top: 1.5rem; }
+.result-grid {
+  display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.75rem;
+}
+@media (max-width: 640px) { .result-grid { grid-template-columns: 1fr 1fr; } }
+
+.stat {
+  background: var(--panel); border: 1px solid var(--line); border-radius: 10px;
+  padding: 0.8rem 1rem; display: flex; flex-direction: column; gap: 0.2rem;
+}
+.stat.wide { grid-column: 1 / -1; }
+.label { color: var(--muted); font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.06em; }
+.value { color: var(--accent); font-size: 1.5rem; font-weight: bold; font-variant-numeric: tabular-nums; }
+
+.classskills { margin-top: 1rem; background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 0.8rem 1rem; }
+.chips { margin-top: 0.5rem; display: flex; flex-wrap: wrap; gap: 0.35rem; }
+.skill-chip {
+  background: var(--panel-2); border: 1px solid var(--line); border-radius: 999px;
+  padding: 0.15rem 0.6rem; font-size: 0.82rem; color: var(--ink);
+}
+
+.rules { margin-top: 1.5rem; color: var(--muted); }
+.rules summary { cursor: pointer; color: var(--accent); }
+.rules p { font-size: 0.9rem; }
+.rules a { color: var(--accent); }
+
+footer { padding: 2rem 1rem 3rem; color: var(--muted); font-size: 0.8rem; text-align: center; }

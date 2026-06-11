@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Gestalt Character Calculator — D&amp;D 3.5</title>
+  <meta name="description" content="Calculate BAB, saves, Hit Dice, and skill points for a D&D 3.5 gestalt character.">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header>
+    <h1>Gestalt Character Calculator</h1>
+    <p class="sub">D&amp;D 3.5 — build two sides, keep the better of each. Combined BAB, saves, Hit Dice &amp; skills.</p>
+  </header>
+
+  <main>
+    <section class="controls">
+      <div class="sides">
+        <div class="side">
+          <div class="side-head">
+            <h2>Side A</h2>
+            <button type="button" id="add-a" class="add">+ class</button>
+          </div>
+          <div id="side-a" class="entries"></div>
+        </div>
+        <div class="side">
+          <div class="side-head">
+            <h2>Side B</h2>
+            <button type="button" id="add-b" class="add">+ class</button>
+          </div>
+          <div id="side-b" class="entries"></div>
+        </div>
+      </div>
+
+      <label class="frac-toggle">
+        <input type="checkbox" id="fractional">
+        Fractional BAB &amp; saves <span class="hint">(Unearthed Arcana — only differs when a side is multiclassed)</span>
+      </label>
+    </section>
+
+    <p id="warning" class="warning" style="display:none"></p>
+
+    <section class="results">
+      <div class="result-grid">
+        <div class="stat"><span class="label">Character Level</span><span id="r-level" class="value">—</span></div>
+        <div class="stat"><span class="label">Base Attack Bonus</span><span id="r-bab" class="value">—</span></div>
+        <div class="stat"><span class="label">Fortitude</span><span id="r-fort" class="value">—</span></div>
+        <div class="stat"><span class="label">Reflex</span><span id="r-ref" class="value">—</span></div>
+        <div class="stat"><span class="label">Will</span><span id="r-will" class="value">—</span></div>
+        <div class="stat"><span class="label">Hit Dice</span><span id="r-hd" class="value">—</span></div>
+        <div class="stat wide">
+          <span class="label">Skill Points <span class="hint">at Int 0 — add (Int mod × level, ×4 at 1st)</span></span>
+          <span id="r-skill" class="value">—</span>
+        </div>
+      </div>
+
+      <div class="classskills">
+        <span class="label">Class Skills <span class="hint">(merged from both sides)</span></span>
+        <div id="r-classskills" class="chips">—</div>
+      </div>
+    </section>
+
+    <details class="rules">
+      <summary>How gestalt works</summary>
+      <p>A gestalt character advances two classes at once and, for each statistic, keeps the
+      <strong>better</strong> of the two: the higher BAB, the better of each saving throw, the larger Hit Die,
+      and the higher skill-point class (with both class-skill lists combined). You gain all class features
+      of both classes. Each "side" here may itself be a stack of classes (gestalt multiclassing).</p>
+      <p>The <strong>fractional</strong> toggle uses the Unearthed Arcana variant: bonuses accumulate as
+      fractions and round down once, granting a good-save's +2 base only once per side — which avoids the
+      inflated saves you'd get from stacking several classes under the standard rules.</p>
+      <p>Based on the <a href="https://www.d20srd.org/srd/variant/classes/gestaltCharacters.htm">d20 SRD gestalt variant</a>.</p>
+    </details>
+  </main>
+
+  <footer>
+    <p>Static, open-source, no tracking. Rules text from the SRD under the Open Game License.</p>
+  </footer>
+
+  <script src="classes.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
