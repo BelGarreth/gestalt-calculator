@@ -71,14 +71,14 @@ function computeSide(entries, fractional) {
 
 // ---- Gestalt combination --------------------------------------------------
 
-function gestalt(a, b) {
-  const n = Math.max(a.levelDice.length, b.levelDice.length);
+function gestalt(sides) {
+  const n = sides.reduce((m, s) => Math.max(m, s.levelDice.length), 0);
   const dieCounts = {};
   let skillTotal = 0;
   for (let i = 0; i < n; i++) {
-    const die = Math.max(a.levelDice[i] || 0, b.levelDice[i] || 0);
-    dieCounts[die] = (dieCounts[die] || 0) + 1;
-    const skill = Math.max(a.skillPerLevel[i] || 0, b.skillPerLevel[i] || 0);
+    const die = Math.max(...sides.map((s) => s.levelDice[i] || 0));
+    if (die > 0) dieCounts[die] = (dieCounts[die] || 0) + 1;
+    const skill = Math.max(...sides.map((s) => s.skillPerLevel[i] || 0));
     skillTotal += skill * (i === 0 ? 4 : 1);
   }
   const hd = Object.keys(dieCounts)
@@ -86,14 +86,33 @@ function gestalt(a, b) {
     .map((d) => `${dieCounts[d]}d${d}`);
   return {
     charLevel: n,
-    bab: Math.max(a.bab, b.bab),
-    fort: Math.max(a.fort, b.fort),
-    ref: Math.max(a.ref, b.ref),
-    will: Math.max(a.will, b.will),
+    bab: Math.max(...sides.map((s) => s.bab)),
+    fort: Math.max(...sides.map((s) => s.fort)),
+    ref: Math.max(...sides.map((s) => s.ref)),
+    will: Math.max(...sides.map((s) => s.will)),
     hd, skillTotal,
-    mismatch: a.total !== b.total,
-    totalA: a.total, totalB: b.total,
   };
+}
+
+// Ghostfoot's Gestalt: a bonus side that gains a level at character levels
+// 1, 5, 10, 15, 20… So track level k lands on character level 1 (k=1) or (k-1)*5.
+const trackLevelsAt = (charLevel) => (charLevel > 0 ? 1 + Math.floor(charLevel / 5) : 0);
+const milestoneCharLevel = (k) => (k === 1 ? 1 : (k - 1) * 5);
+
+// Spread a short track's per-level dice/skills onto their milestone character
+// levels within a charLevel-length array (zeros elsewhere), so the per-level
+// best-of in gestalt() only sees the track at the levels it actually advances.
+function spreadToMilestones(dice, skills, charLevel) {
+  const outDice = new Array(charLevel).fill(0);
+  const outSkills = new Array(charLevel).fill(0);
+  for (let k = 1; k <= dice.length; k++) {
+    const idx = milestoneCharLevel(k) - 1;
+    if (idx >= 0 && idx < charLevel) {
+      outDice[idx] = dice[k - 1];
+      outSkills[idx] = skills[k - 1];
+    }
+  }
+  return { dice: outDice, skills: outSkills };
 }
 
 function iteratives(bab) {
@@ -212,7 +231,30 @@ function recompute() {
 
   const a = computeSide(aEntries, fractional);
   const b = computeSide(bEntries, fractional);
-  const g = gestalt(a, b);
+  const charLevel = Math.max(a.total, b.total);
+
+  const sides = [a, b];
+  const entriesForSkills = [...aEntries, ...bEntries];
+  const warnings = [];
+  if (a.total !== b.total) {
+    warnings.push(`Sides A and B differ (A is ${a.total}, B is ${b.total}). Gestalt sides should match — results assume the longer side.`);
+  }
+
+  const ghostOn = document.getElementById('ghostfoot').checked;
+  if (ghostOn) {
+    const cEntries = readSide(document.getElementById('side-c'));
+    const c = computeSide(cEntries, fractional);
+    const budget = trackLevelsAt(charLevel);
+    const spread = spreadToMilestones(c.levelDice, c.skillPerLevel, charLevel);
+    sides.push({ bab: c.bab, fort: c.fort, ref: c.ref, will: c.will, levelDice: spread.dice, skillPerLevel: spread.skills, total: c.total });
+    entriesForSkills.push(...cEntries);
+    document.getElementById('track-budget').textContent = `— ${budget} level${budget === 1 ? '' : 's'} at CL ${charLevel}`;
+    if (c.total !== budget) {
+      warnings.push(`Ghostfoot track has ${c.total} level(s); the schedule grants ${budget} at character level ${charLevel} (levels 1, 5, 10, 15, 20…).`);
+    }
+  }
+
+  const g = gestalt(sides);
 
   const set = (id, v) => { document.getElementById(id).textContent = v; };
   const sign = (v) => (v >= 0 ? `+${v}` : `${v}`);
@@ -225,7 +267,7 @@ function recompute() {
   set('r-hd', g.hd.length ? `${g.charLevel} HD — ${g.hd.join(', ')}` : '—');
   set('r-skill', `${g.skillTotal} ranks`);
 
-  const skills = mergeClassSkills([...aEntries, ...bEntries]);
+  const skills = mergeClassSkills(entriesForSkills);
   const skillBox = document.getElementById('r-classskills');
   skillBox.innerHTML = '';
   if (skills.length) {
@@ -240,9 +282,9 @@ function recompute() {
   }
 
   const warn = document.getElementById('warning');
-  if (g.mismatch) {
+  if (warnings.length) {
     warn.style.display = '';
-    warn.textContent = `Sides differ: A is ${g.totalA} levels, B is ${g.totalB}. Gestalt sides should match — results assume the longer side's level.`;
+    warn.innerHTML = warnings.join('<br>');
   } else {
     warn.style.display = 'none';
   }
@@ -257,7 +299,18 @@ function init() {
   addEntry('side-b', 'wizard', 6);
   document.getElementById('add-a').addEventListener('click', () => { addEntry('side-a', 'fighter', 1); recompute(); });
   document.getElementById('add-b').addEventListener('click', () => { addEntry('side-b', 'wizard', 1); recompute(); });
+  document.getElementById('add-c').addEventListener('click', () => { addEntry('side-c', 'rogue', 1); recompute(); });
   document.getElementById('fractional').addEventListener('change', recompute);
+
+  const ghost = document.getElementById('ghostfoot');
+  ghost.addEventListener('change', () => {
+    document.getElementById('ghostfoot-panel').style.display = ghost.checked ? '' : 'none';
+    if (ghost.checked && document.getElementById('side-c').children.length === 0) {
+      addEntry('side-c', 'rogue', 1);
+    }
+    recompute();
+  });
+
   recompute();
 }
 

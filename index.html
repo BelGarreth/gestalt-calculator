@@ -36,6 +36,19 @@
         <input type="checkbox" id="fractional">
         Fractional BAB &amp; saves <span class="hint">(Unearthed Arcana — only differs when a side is multiclassed)</span>
       </label>
+
+      <label class="frac-toggle">
+        <input type="checkbox" id="ghostfoot">
+        Ghostfoot's Gestalt <span class="hint">(homebrew bonus track — gains a level at 1, 5, 10, 15, 20…)</span>
+      </label>
+
+      <div id="ghostfoot-panel" class="side ghostfoot" style="display:none">
+        <div class="side-head">
+          <h2>Ghostfoot Track <span class="hint" id="track-budget"></span></h2>
+          <button type="button" id="add-c" class="add">+ class</button>
+        </div>
+        <div id="side-c" class="entries"></div>
+      </div>
     </section>
 
     <p id="warning" class="warning" style="display:none"></p>
@@ -70,6 +83,10 @@
       fractions and round down once, granting a good-save's +2 base only once per side — which avoids the
       inflated saves you'd get from stacking several classes under the standard rules.</p>
       <p>Based on the <a href="https://www.d20srd.org/srd/variant/classes/gestaltCharacters.htm">d20 SRD gestalt variant</a>.</p>
+      <p><strong>Ghostfoot's Gestalt</strong> (homebrew, optional) adds a <em>third</em> gestalt side that
+      advances on a slow track — it gains a level only at character levels 1, 5, 10, 15, 20… (so five levels
+      by 20th). It behaves like any gestalt side: its BAB, saves, Hit Die, and skills are folded into the
+      best-of, but only the levels it has actually earned count, placed at those milestone levels.</p>
     </details>
   </main>
 

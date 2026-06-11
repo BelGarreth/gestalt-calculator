@@ -84,6 +84,9 @@ select:focus, input:focus { outline: none; border-color: var(--accent-dim); }
 .custom-fields label { font-size: 0.75rem; color: var(--muted); display: inline-flex; align-items: center; gap: 0.25rem; }
 .custom-fields input.c-die, .custom-fields input.c-skill { width: 3rem; }
 
+.ghostfoot { margin-top: 0.75rem; border-color: var(--accent-dim); }
+.ghostfoot h2 { font-size: 1.05rem; }
+
 .frac-toggle {
   display: block; margin-top: 1rem; color: var(--ink); cursor: pointer; font-size: 0.95rem;
 }
